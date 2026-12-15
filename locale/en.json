@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Key points box",
+    "description": "Asks the model to open substantive chat replies with a highlighted “Key points” box rendered from a `focus` fence. Relies on a system-prompt instruction, so replies may omit it; other Markdown views show the fence as plain code."
+  }
+}
