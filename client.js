@@ -164,24 +164,37 @@ window.__ModuleLoader__.load({
     function FocusBox({ code, streaming, t }) {
       const text = typeof code === 'string' ? code : ''
       const labelId = React.useId()
-      if (text.trim() === '' && streaming !== true) return null
+      // Compatibility shim: keep the focus fence counted as a host code surface.
+      // dsh-genui maps DOM code blocks to source fences by ordinal; when this
+      // slot replaces the focus block with a card, that ordinal shifts and a
+      // later dsh-ui fence resolves to the focus fence's language. A hidden
+      // .md-code-block/pre pair preserves the ordinal without affecting layout.
+      const fenceProxy = h('div', {
+        className: 'md-code-block',
+        'data-key-points-box-fence-proxy': '',
+        'aria-hidden': true,
+        style: { display: 'none' },
+      }, h('pre', null, text))
+      if (text.trim() === '' && streaming !== true) return fenceProxy
       const label = typeof t === 'function' ? t('title') : 'Key points'
       const blocks = parseBlocks(text)
       const body = blocks.length > 0
         ? blocks.map(renderBlock)
         : [h('div', { key: 'pending', 'aria-hidden': true, style: STYLES.placeholder }, '…')]
-      return h('section', {
-        'aria-labelledby': labelId,
-        'aria-busy': streaming === true,
-        style: STYLES.box,
-      },
+      return h(React.Fragment, null,
+        fenceProxy,
+        h('section', {
+          'aria-labelledby': labelId,
+          'aria-busy': streaming === true,
+          style: STYLES.box,
+        },
         h('div', { style: STYLES.header },
           h(SparkIcon, null),
           h('span', { id: labelId }, label),
           streaming === true
             ? h('span', { role: 'status', 'aria-live': 'polite', style: STYLES.status }, typeof t === 'function' ? t('streaming') : 'Generating')
             : null),
-        ...body)
+        ...body))
     }
 
     const inject = ['slots', 'locale']
